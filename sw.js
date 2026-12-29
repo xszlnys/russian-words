@@ -1,0 +1,130 @@
+const CACHE = 'yu-wordbox-v1';
+const ASSETS = [
+  './',
+  './index.html',
+  './data.js',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './icon.ico',
+  './audio/dusha.mp3',
+  './audio/god.mp3',
+  './audio/idiot.mp3',
+  './audio/l10-bolshoy.mp3',
+  './audio/l10-chasto.mp3',
+  './audio/l10-derevnya.mp3',
+  './audio/l10-gorod.mp3',
+  './audio/l10-horoshiy.mp3',
+  './audio/l10-hudozhnik.mp3',
+  './audio/l10-inogda.mp3',
+  './audio/l10-inostrannyy.mp3',
+  './audio/l10-inzhener.mp3',
+  './audio/l10-kitayskiy.mp3',
+  './audio/l10-krasivyy.mp3',
+  './audio/l10-lyubimyy.mp3',
+  './audio/l10-malenkiy.mp3',
+  './audio/l10-novyy.mp3',
+  './audio/l10-rasskazyvat.mp3',
+  './audio/l10-roditeli.mp3',
+  './audio/l10-russkiy.mp3',
+  './audio/l10-semya.mp3',
+  './audio/l10-slushat.mp3',
+  './audio/l10-sovremennyy.mp3',
+  './audio/l10-staryy.mp3',
+  './audio/l10-svobodnoe-vremya.mp3',
+  './audio/l10-vrach.mp3',
+  './audio/l10-vystavka.mp3',
+  './audio/l10-znamenityy.mp3',
+  './audio/l10-znat.mp3',
+  './audio/l11-byt.mp3',
+  './audio/l11-fakultet.mp3',
+  './audio/l11-firma.mp3',
+  './audio/l11-fotografirovat.mp3',
+  './audio/l11-iskusstvo.mp3',
+  './audio/l11-izvestnyy.mp3',
+  './audio/l11-kupit.mp3',
+  './audio/l11-kurs.mp3',
+  './audio/l11-obedat.mp3',
+  './audio/l11-pokupat.mp3',
+  './audio/l11-poliklinika.mp3',
+  './audio/l11-ponimat.mp3',
+  './audio/l11-priglashat.mp3',
+  './audio/l11-risovat.mp3',
+  './audio/l11-smotret.mp3',
+  './audio/l11-uchit.mp3',
+  './audio/l11-videt.mp3',
+  './audio/l11-vspominat.mp3',
+  './audio/l11-vstavat.mp3',
+  './audio/l11-vstrechat.mp3',
+  './audio/l11-zavtrakat.mp3',
+  './audio/l11-zhdat.mp3',
+  './audio/l12-biblioteka.mp3',
+  './audio/l12-chisto.mp3',
+  './audio/l12-chitalnyy-zal.mp3',
+  './audio/l12-dom.mp3',
+  './audio/l12-kniga.mp3',
+  './audio/l12-pisatel.mp3',
+  './audio/l12-poprobovat.mp3',
+  './audio/l12-roman.mp3',
+  './audio/l12-slovar.mp3',
+  './audio/l12-stikhi.mp3',
+  './audio/l12-stikhotvorenie.mp3',
+  './audio/l12-tikho.mp3',
+  './audio/l12-uprazhnenie.mp3',
+  './audio/l12-uvidet.mp3',
+  './audio/l12-uyutno.mp3',
+  './audio/l12-vyuchit.mp3',
+  './audio/l12-zadanie.mp3',
+  './audio/l12-zhurnal.mp3',
+  './audio/l9-chitat.mp3',
+  './audio/l9-delat.mp3',
+  './audio/l9-gazeta.mp3',
+  './audio/l9-horosho.mp3',
+  './audio/l9-pisat.mp3',
+  './audio/l9-pismo.mp3',
+  './audio/l9-ploho.mp3',
+  './audio/l9-po-russki.mp3',
+  './audio/l9-prepodavatel.mp3',
+  './audio/l9-rabotat.mp3',
+  './audio/l9-ranshe.mp3',
+  './audio/l9-shkola.mp3',
+  './audio/l9-sochinenie.mp3',
+  './audio/l9-teper.mp3',
+  './audio/l9-uchitsya.mp3',
+  './audio/l9-vchera.mp3',
+  './audio/l9-vyhodnoy.mp3',
+  './audio/l9-zanimatsya.mp3',
+  './audio/l9-zavtra.mp3',
+  './audio/l9-zhit.mp3',
+  './audio/leto.mp3',
+  './audio/mir.mp3',
+  './audio/prestuplenie.mp3',
+  './audio/proshchayte.mp3',
+  './audio/raskolnikov.mp3',
+  './audio/razumikhin.mp3',
+  './audio/skolko-let.mp3',
+  './audio/toska.mp3',
+  './audio/vishnevy.mp3',
+  './audio/voskresene.mp3'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    caches.match(event.request).then((hit) => hit || fetch(event.request).then((resp) => {
+      if (resp && resp.ok && new URL(event.request.url).origin === location.origin) {
+        const copy = resp.clone();
+        caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+      }
+      return resp;
+    }).catch(() => caches.match('./index.html')))
+  );
+});
